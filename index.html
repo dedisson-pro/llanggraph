@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>LangGraph · Guide complet</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, sans-serif;
+      background: #f8fafc;
+      color: #0f172a;
+      line-height: 1.5;
+      scroll-behavior: smooth;
+    }
+
+    .navbar {
+      position: sticky;
+      top: 0;
+      background: rgba(255,255,255,0.94);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid #e2e8f0;
+      padding: 0.75rem 2rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+      z-index: 100;
+    }
+
+    .logo {
+      font-weight: 800;
+      font-size: 1.3rem;
+      background: linear-gradient(135deg, #0f172a 0%, #2563eb 100%);
+      background-clip: text;
+      -webkit-background-clip: text;
+      color: transparent;
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 1.5rem;
+      flex-wrap: wrap;
+      list-style: none;
+    }
+
+    .nav-links a {
+      text-decoration: none;
+      font-weight: 500;
+      color: #1e293b;
+      transition: color 0.2s;
+      font-size: 0.9rem;
+    }
+
+    .nav-links a:hover {
+      color: #2563eb;
+    }
+
+    .hero {
+      background: linear-gradient(120deg, #f1f5f9 0%, #ffffff 100%);
+      padding: 3rem 2rem;
+      text-align: center;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .hero h1 {
+      font-size: 2.8rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #0f172a, #2563eb);
+      background-clip: text;
+      -webkit-background-clip: text;
+      color: transparent;
+      letter-spacing: -0.02em;
+    }
+
+    .hero p {
+      max-width: 720px;
+      margin: 1rem auto 0;
+      color: #334155;
+      font-size: 1.1rem;
+    }
+
+    .badge-group {
+      margin-top: 1.5rem;
+      display: flex;
+      justify-content: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      background: #eef2ff;
+      color: #1e40af;
+      padding: 0.25rem 0.9rem;
+      border-radius: 40px;
+      font-size: 0.8rem;
+      font-weight: 500;
+    }
+
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 2rem 1.5rem;
+    }
+
+    section {
+      margin-bottom: 3.5rem;
+      scroll-margin-top: 5rem;
+    }
+
+    h2 {
+      font-size: 1.8rem;
+      font-weight: 700;
+      margin-bottom: 1.5rem;
+      letter-spacing: -0.01em;
+      border-left: 5px solid #2563eb;
+      padding-left: 1rem;
+      color: #0f172a;
+    }
+
+    h3 {
+      font-size: 1.3rem;
+      font-weight: 600;
+      margin: 1.75rem 0 0.75rem 0;
+      color: #1e293b;
+    }
+
+    .card-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 1.5rem;
+      margin: 1.5rem 0;
+    }
+
+    .card {
+      background: white;
+      border-radius: 1.25rem;
+      padding: 1.5rem;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.02), 0 1px 2px rgba(0,0,0,0.05);
+      border: 1px solid #eef2ff;
+      transition: all 0.2s ease;
+    }
+
+    .card:hover {
+      border-color: #b9d0f8;
+      box-shadow: 0 12px 20px -12px rgba(0,0,0,0.1);
+      transform: translateY(-2px);
+    }
+
+    .card h3 {
+      margin-top: 0;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .info-box {
+      background: #f1f5f9;
+      border-left: 5px solid #2563eb;
+      padding: 1rem 1.5rem;
+      border-radius: 0.75rem;
+      margin: 1.5rem 0;
+      font-weight: 450;
+    }
+
+    .tip {
+      background: #ecfdf5;
+      border-left-color: #10b981;
+    }
+
+    .warning {
+      background: #fffbeb;
+      border-left-color: #f59e0b;
+    }
+
+    pre, .code-block {
+      background: #0f172a;
+      color: #e2e8f0;
+      padding: 1.25rem;
+      border-radius: 1rem;
+      overflow-x: auto;
+      font-family: 'SF Mono', 'Fira Code', monospace;
+      font-size: 0.85rem;
+      line-height: 1.5;
+      margin: 1.2rem 0;
+      border: 1px solid #334155;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+    }
+
+    code {
+      font-family: monospace;
+      background: #eef2ff;
+      padding: 0.2rem 0.4rem;
+      border-radius: 0.4rem;
+      font-size: 0.85rem;
+      color: #1e40af;
+    }
+
+    pre code {
+      background: transparent;
+      padding: 0;
+      color: inherit;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: white;
+      border-radius: 1rem;
+      overflow: hidden;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+      margin: 1.5rem 0;
+    }
+
+    th {
+      background: #f1f5f9;
+      text-align: left;
+      padding: 0.9rem 1rem;
+      font-weight: 600;
+      color: #0f172a;
+    }
+
+    td {
+      padding: 0.85rem 1rem;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .footer {
+      background: #0f172a;
+      color: #cbd5e1;
+      text-align: center;
+      padding: 2rem;
+      margin-top: 2rem;
+      border-top: 1px solid #1e293b;
+    }
+
+    @media (max-width: 700px) {
+      .navbar {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+      .hero h1 {
+        font-size: 2rem;
+      }
+      h2 {
+        font-size: 1.5rem;
+      }
+      .container {
+        padding: 1.5rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<nav class="navbar">
+  <div class="logo">🕸️ LangGraph </div>
+  <ul class="nav-links">
+    <li><a href="#definition">Définition</a></li>
+    <li><a href="#importance">Importance</a></li>
+    <li><a href="#projets">Projets</a></li>
+    <li><a href="#roadmap">Roadmap</a></li>
+    <li><a href="#differences">Différences</a></li>
+    <li><a href="#conclusion">Conclusion</a></li>
+  </ul>
+</nav>
+
+<div class="hero">
+  <h1>LangGraph</h1>
+  <p>Workflows complexes, agents autonomes, boucles et mémoire persistante</p>
+  <div class="badge-group">
+    <span class="badge">🧠 Stateful</span>
+    <span class="badge">🔄 Boucles & branches</span>
+    <span class="badge">🤝 Multi-agents</span>
+    <span class="badge">💾 Checkpointers</span>
+  </div>
+</div>
+
+<div class="container">
+  <!-- SECTION 1 : DÉFINITION -->
+  <section id="definition">
+    <h2>1. Définition : Qu'est-ce que LangGraph ?</h2>
+    <p><strong>LangGraph</strong> est une bibliothèque open-source qui fait partie de l'écosystème LangChain, spécialement conçue pour construire des applications d'IA d'état (stateful), multi-agents et à flux complexes en utilisant une architecture en graphe.</p>
+    <div class="info-box">
+      💡 <strong>Analogique simple</strong> : alors que LangChain construit des chaînes linéaires (A → B → C), LangGraph construit des graphes où les agents peuvent faire des boucles, prendre des décisions conditionnelles, et même revenir en arrière. C'est la différence entre suivre une recette de cuisine (linéaire) et naviguer sur un réseau routier avec des carrefours, des ronds-points et des possibilités de faire demi-tour.
+    </div>
+    <h3>L'architecture en trois couches</h3>
+    <div class="card-grid">
+      <div class="card"><h3>📐 Couche graphe</h3><p>Définit la structure du workflow (nœuds et arêtes)</p></div>
+      <div class="card"><h3>⚙️ Moteur d'exécution</h3><p>Orchestre l'exécution, gère les boucles et le parallélisme</p></div>
+      <div class="card"><h3>🔌 Couche d'extension</h3><p>S'intègre avec LangChain et d'autres outils</p></div>
+    </div>
+    <div class="info-box">
+      💡 <strong>Analogie du livreur</strong> : Avec une chaîne linéaire, il suit un itinéraire fixe. Avec un graphe, il peut, à chaque intersection, décider de tourner à gauche ou à droite en fonction du trafic, et même faire demi-tour si nécessaire. LangGraph, c'est le système de navigation qui permet cette flexibilité.
+    </div>
+  </section>
+
+  <!-- SECTION 2 : IMPORTANCE -->
+  <section id="importance">
+    <h2>2. Importance : Pourquoi utiliser LangGraph ?</h2>
+    <h3>Les limites de LangChain que LangGraph résout</h3>
+    <p>LangChain excelle pour les workflows simples et linéaires. Mais dès que votre application a besoin de :</p>
+    <ul style="margin-left: 1.5rem; margin-bottom: 1rem;">
+      <li>🔄 <strong>Boucles</strong> : répéter une action jusqu'à satisfaction</li>
+      <li>🔀 <strong>Branchements conditionnels</strong> : choisir un chemin plutôt qu'un autre selon le contexte</li>
+      <li>🧠 <strong>Mémoire persistante</strong> : se souvenir de ce qui s'est passé même après plusieurs étapes</li>
+      <li>👥 <strong>Orchestration multi-agents</strong> : coordonner plusieurs agents qui travaillent ensemble</li>
+    </ul>
+    <p>...LangChain montre ses limites. C'est là que LangGraph entre en jeu.</p>
+    
+    <h3>Les avantages clés de LangGraph</h3>
+    <div class="card-grid">
+      <div class="card"><h3>✅ Contrôle total du flux</h3><p>Conditions, boucles, parallélisme précis.</p></div>
+      <div class="card"><h3>📦 Gestion d'état centralisée</h3><p>Un état unique partagé, traçabilité parfaite.</p></div>
+      <div class="card"><h3>💾 Persistence et reprise</h3><p>Sauvegarde d'état et reprise, "time travel".</p></div>
+      <div class="card"><h3>👤 Human-in-the-Loop (HITL)</h3><p>Interruption pour validation humaine.</p></div>
+      <div class="card"><h3>♻️ Support natif du pattern ReAct</h3><p>Raisonner → Agir → Observer → Répéter.</p></div>
+    </div>
+    <div class="info-box">
+      📊 <strong>Résultats concrets</strong><br>
+      • Efficacité améliorée : taux de réussite des tâches augmenté de <strong>37%</strong>.<br>
+      • Temps de réponse réduit : système anti-fraude à 12 agents, passage de minutes à secondes.<br>
+      • Performance industrielle : contrôle qualité à 23 nœuds, efficacité +42%, taux d'erreur à 0,3%.
+    </div>
+  </section>
+
+  <!-- SECTION 3 : TYPES DE PROJETS -->
+  <section id="projets">
+    <h2>3. Types de projets utilisant LangGraph</h2>
+    <div class="card-grid">
+      <div class="card"><h3>🤖 Agents autonomes multi-outils</h3><p>Assistant de voyage : vols, météo, hôtels, avis — adaptation dynamique.</p></div>
+      <div class="card"><h3>🔄 Workflows avec boucles & itérations</h3><p>Correcteur de code : génération, exécution, tests, réessai.</p></div>
+      <div class="card"><h3>👥 Systèmes multi-agents</h3><p>Diagnostic médical : analyse d’images, rapports, recommandation thérapeutique.</p></div>
+      <div class="card"><h3>🏭 Automatisation de processus métier</h3><p>Traitement de commandes : stock, crédit, approbation manager, expédition.</p></div>
+      <div class="card"><h3>🧪 Recherche scientifique</h3><p>Exploration d'hypothèses, tests sur données, affinage en boucle.</p></div>
+    </div>
+  </section>
+
+  <!-- SECTION 4 : ROADMAP DÉBUTANT -->
+  <section id="roadmap">
+    <h2>4. Comment utiliser LangGraph : Roadmap débutant</h2>
+    <p>Parcours pas à pas, des concepts fondamentaux aux applications avancées.</p>
+
+    <h3>📌 Étape 0 : Prérequis</h3>
+    <ul><li>Python 3.10+</li><li>Clé API OpenAI / Anthropic / modèle local (Ollama)</li><li>Bases de LangChain (recommandé)</li></ul>
+
+    <h3>⚙️ Étape 1 : Installation (5 min)</h3>
+    <pre><code>pip install langgraph langchain-openai
+# Pour les modèles locaux
+pip install langchain-ollama</code></pre>
+
+    <h3>🧩 Étape 2 : Les 4 composants fondamentaux</h3>
+    <table>
+      <thead><tr><th>Composant</th><th>Rôle</th><th>Analogue</th></tr></thead>
+      <tbody>
+        <tr><td>State (État)</td><td>Conteneur de données partagé</td><td>Tableau blanc d’une réunion</td></tr>
+        <tr><td>Node (Nœud)</td><td>Fonction qui fait une action spécifique</td><td>Collaborateur dans une réunion</td></tr>
+        <tr><td>Edge (Arête)</td><td>Connecte les nœuds, définit l’ordre</td><td>Ordre des interventions</td></tr>
+        <tr><td>Conditional Edge</td><td>Choisit le prochain nœud selon l’état</td><td>“Si VIP → guichet 1, sinon guichet 2”</td></tr>
+      </tbody>
+    </table>
+
+    <h3>🤖 Étape 3 : Premier graphe simple – chatbot (30 min)</h3>
+    <pre><code>from typing import List, TypedDict
+from langgraph.graph import StateGraph, START, END
+from langchain_openai import ChatOpenAI
+
+class AgentState(TypedDict):
+    messages: List[dict]
+
+graph = StateGraph(AgentState)
+llm = ChatOpenAI(model="gpt-3.5-turbo")
+
+def chatbot_node(state: AgentState) -> AgentState:
+    response = llm.invoke(state["messages"])
+    return {"messages": state["messages"] + [response]}
+
+graph.add_node("chatbot", chatbot_node)
+graph.add_edge(START, "chatbot")
+graph.add_edge("chatbot", END)
+app = graph.compile()
+
+result = app.invoke({"messages": [{"role": "user", "content": "Bonjour !"}]})
+print(result["messages"][-1].content)</code></pre>
+
+    <h3>🔀 Étape 4 : Branchements conditionnels (30 min)</h3>
+    <pre><code>from langgraph.graph import StateGraph, START, END
+from langchain_core.tools import tool
+
+class AgentState(TypedDict):
+    messages: List[dict]
+    needs_search: bool
+
+@tool
+def search_web(query: str) -> str:
+    return f"Résultats pour '{query}' : [info1, info2]"
+
+llm_with_tools = ChatOpenAI(model="gpt-4o-mini").bind_tools([search_web])
+
+def agent_node(state: AgentState) -> AgentState:
+    response = llm_with_tools.invoke(state["messages"])
+    needs_search = hasattr(response, "tool_calls") and len(response.tool_calls) > 0
+    return {"messages": state["messages"] + [response], "needs_search": needs_search}
+
+def tool_node(state: AgentState) -> AgentState:
+    # exécution simplifiée
+    return {"messages": state["messages"], "needs_search": False}
+
+graph = StateGraph(AgentState)
+graph.add_node("agent", agent_node)
+graph.add_node("tools", tool_node)
+
+def should_continue(state: AgentState) -> str:
+    return "tools" if state.get("needs_search") else "end"
+
+graph.add_edge(START, "agent")
+graph.add_conditional_edges("agent", should_continue, {"tools": "tools", "end": END})
+graph.add_edge("tools", "agent")
+app = graph.compile()</code></pre>
+
+    <h3>💾 Étape 5 : Mémoire avec Checkpointers (20 min)</h3>
+    <pre><code>from langgraph.checkpoint.memory import MemorySaver
+memory = MemorySaver()
+app = graph.compile(checkpointer=memory)
+config = {"configurable": {"thread_id": "conv_123"}}
+app.invoke({"messages": [{"role": "user", "content": "Je m'appelle Alice"}]}, config=config)
+app.invoke({"messages": [{"role": "user", "content": "Quel est mon nom ?"}]}, config=config)</code></pre>
+
+    <h3>⚡ Étape 6 : Pré-built ReAct Agent</h3>
+    <pre><code>from langgraph.prebuilt import create_react_agent
+from langchain_core.tools import tool
+
+@tool
+def get_weather(city: str) -> str:
+    return f"Il fait beau à {city}"
+
+agent = create_react_agent(model=ChatOpenAI(model="gpt-4o-mini"), tools=[get_weather])
+response = agent.invoke({"messages": [{"role": "user", "content": "Météo à Paris"}]})</code></pre>
+
+    <div class="info-box tip">
+      📅 <strong>Planning recommandé (8 semaines)</strong><br>
+      Semaines 1-2 : State, Nodes, Edges, premier chatbot, conditions.<br>
+      Semaines 3-4 : Outils personnalisés, agent ReAct, debugging.<br>
+      Semaines 5-6 : Checkpointers, Human-in-the-Loop, streaming, LangSmith.<br>
+      Semaines 7-8 : Multi-agents, architectures hiérarchiques, production.
+    </div>
+    <div class="info-box">
+      ✅ <strong>Bonnes pratiques</strong> : State typé (TypedDict/Pydantic), tester chaque nœud isolément, définir <code>recursion_limit</code>, activer LangSmith dès le début.
+    </div>
+  </section>
+
+  <!-- SECTION 5 : DIFFÉRENCE LANGCHAIN / LANGGRAPH / LANGSmith -->
+  <section id="differences">
+    <h2>5. Différence entre LangChain, LangGraph et LangSmith</h2>
+    <p>Ces trois outils sont complémentaires et forment l’écosystème complet de développement d’agents IA.</p>
+    <table>
+      <thead><tr><th>Aspect</th><th>LangChain</th><th>LangGraph</th><th>LangSmith</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Nature</strong></td><td>Framework de construction</td><td>Moteur d'orchestration en graphe</td><td>Plateforme d'observabilité</td></tr>
+        <tr><td><strong>Objectif</strong></td><td>Assembler des composants LLM</td><td>Workflows complexes (cycles, branches)</td><td>Déboguer, tester, monitorer</td></tr>
+        <tr><td><strong>Structure</strong></td><td>Linéaire (chaînes)</td><td>Graphe (nœuds, arêtes, boucles)</td><td>Dashboard / traces</td></tr>
+        <tr><td><strong>Flux d'exécution</strong></td><td>A → B → C fixe</td><td>Dynamique (boucles, branches, parallèle)</td><td>Observateur externe</td></tr>
+        <tr><td><strong>Mémoire</strong></td><td>Limitée (Buffer, Summary)</td><td>Native et persistante (checkpointers)</td><td>N/A</td></tr>
+        <tr><td><strong>Multi-agents</strong></td><td>Non supporté nativement</td><td>Support natif</td><td>N/A</td></tr>
+        <tr><td><strong>Licence</strong></td><td>Open Source</td><td>Open Source</td><td>Freemium / Self-hosted</td></tr>
+        <tr><td><strong>Métaphore</strong></td><td>Chaîne de montage</td><td>Réseau autoroutier avec intersections</td><td>Centre de contrôle avec caméras</td></tr>
+      </tbody>
+    </table>
+    <div class="info-box">
+      🔍 <strong>Explication détaillée</strong><br>
+      • <strong>LangChain</strong> : boîte à outils de base (LLM, prompts, outils). Exécution linéaire.<br>
+      • <strong>LangGraph</strong> : construit sur LangChain (ou utilisable seul). Ajoute boucles, décisions, état persistant, multi-agents. Rend les agents autonomes possibles.<br>
+      • <strong>LangSmith</strong> : indépendant, fonctionne avec n’importe quelle stack. Traçage, évaluation, monitoring indispensable pour le non-déterministe.
+    </div>
+    <h3>Quand utiliser quoi ?</h3>
+    <ul>
+      <li>Prototype rapide, workflow linéaire → <strong>LangChain</strong></li>
+      <li>Agent avec outils en boucle → <strong>LangGraph + LangChain</strong></li>
+      <li>Système multi-agents → <strong>LangGraph</strong></li>
+      <li>Mise en production d’un agent → <strong>LangGraph + LangSmith</strong></li>
+      <li>Debugging, comparaison de prompts → <strong>LangSmith</strong></li>
+      <li>Workflow avec approbation humaine → <strong>LangGraph (HITL)</strong></li>
+    </ul>
+  </section>
+
+  <!-- SECTION 6 : CONCLUSION -->
+  <section id="conclusion">
+    <h2>6. Conclusion</h2>
+    <div class="card-grid">
+      <div class="card"><h3>🎯 LangGraph = graphes, pas chaînes</h3><p>Boucles, branches, mémoire persistante.</p></div>
+      <div class="card"><h3>🤖 Indispensable pour agents autonomes</h3><p>Décisions séquentielles, outils, adaptation.</p></div>
+      <div class="card"><h3>🧩 Complémentaire</h3><p>LangChain (composants) + LangGraph (orchestration) + LangSmith (observabilité).</p></div>
+      <div class="card"><h3>🏭 Prêt pour la production</h3><p>Checkpointers, streaming, intégration LangSmith.</p></div>
+    </div>
+    <div class="info-box">
+      💎 <strong>Pour le débutant</strong><br>
+      1. Comprendre State, Nodes, Edges<br>
+      2. Pratiquer avec un chatbot simple<br>
+      3. Ajouter une condition (branchement)<br>
+      4. Utiliser create_react_agent pour gagner du temps<br>
+      5. Activer LangSmith tôt pour visualiser les traces<br><br>
+      L'écosystème LangChain + LangGraph + LangSmith est aujourd'hui la solution la plus mature et complète pour développer des agents IA complexes, du prototype à la production à grande échelle.
+    </div>
+  </section>
+</div>
+
+<footer class="footer">
+  <p>© 2026 – Guide complet LangGraph | par Dedisson</p>
+</body>
+</html>
